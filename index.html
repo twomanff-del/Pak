@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Monetag Interstitial - Twinkle</title>
+  <style>
+    /* Simple modern dark UI, mobile-first */
+    :root{
+      --bg:#0f0f10;
+      --card:#171718;
+      --muted:#bdbdbd;
+      --accent1:#19c37b;
+      --accent2:#ff8a00;
+      --green:#23d160;
+      --orange:#ff8a00;
+      --glass: rgba(255,255,255,0.04);
+      font-family: "Inter", "Roboto", sans-serif;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#0b0b0b 0%, #080808 100%);color:#fff}
+    .container{max-width:420px;margin:20px auto;padding:18px}
+    .header{
+      background: linear-gradient(90deg,var(--accent1), var(--accent2));
+      padding:22px;border-radius:14px;color:#fff;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,0.6);
+    }
+    .header h1{margin:0;font-size:22px;letter-spacing:0.4px}
+    .sub{display:inline-block;margin-top:8px;padding:6px 12px;border-radius:22px;background:rgba(0,0,0,0.15);font-size:13px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:16px;margin-top:14px;box-shadow: inset 0 1px 0 rgba(255,255,255,0.02), 0 10px 30px rgba(0,0,0,0.6)}
+    .userinfo{background:var(--card);padding:12px;border-radius:12px}
+    .vip{display:inline-block;background:var(--orange);color:#111;padding:6px 10px;border-radius:18px;font-weight:700;margin-left:8px;font-size:12px}
+    .stats{display:flex;gap:12px;margin-top:12px}
+    .stat{flex:1;background:rgba(0,0,0,0.25);padding:14px;border-radius:12px;text-align:center}
+    .stat .num{font-size:24px;font-weight:700;color:var(--green);margin-top:6px}
+    .progress-row{margin-top:14px}
+    .progress-bar{height:10px;background:rgba(255,255,255,0.06);border-radius:8px;overflow:hidden}
+    .progress-filled{height:100%;width:0%;background:linear-gradient(90deg,var(--accent1),var(--accent2));border-radius:8px}
+    .ad-block{margin-top:16px;background:rgba(0,0,0,0.25);padding:16px;border-radius:12px}
+    .btn{display:block;width:100%;padding:14px;border-radius:12px;margin:10px 0;font-weight:700;border:0;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,0.5)}
+    .btn-green{background:linear-gradient(90deg,var(--accent1),#19b36a);color:#fff}
+    .btn-orange{background:linear-gradient(90deg,var(--orange),#ff6a00);color:#111}
+    .small{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+    @media(min-width:600px){ .container{margin:40px auto} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Premium Ad Reward System</h1>
+      <div class="sub">Developer by MARUF</div>
+    </div>
+
+    <div class="card">
+      <div class="userinfo">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:16px">Welcome, <strong id="username">User2770</strong></div>
+            <div style="color:var(--muted);margin-top:4px">User ID: <strong>#USR-73478</strong></div>
+          </div>
+          <div class="vip">VIP USER</div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div style="color:var(--muted)">Watched Ads</div>
+            <div id="watched" class="num">0</div>
+          </div>
+          <div class="stat">
+            <div style="color:var(--muted)">Earned Points</div>
+            <div id="points" class="num">0.00</div>
+          </div>
+        </div>
+
+        <div class="progress-row">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="color:var(--muted)">Progress to Bonus</div>
+            <div id="progressPercent">0%</div>
+          </div>
+          <div class="progress-bar" aria-hidden>
+            <div id="progressFill" class="progress-filled"></div>
+          </div>
+        </div>
+
+        <div class="ad-block">
+          <div style="text-align:center;color:var(--muted);font-size:13px">MONETAG INTERSTITIAL AD</div>
+
+          <button id="watchBtn" class="btn btn-green">Watch Ad (+0.50)</button>
+          <button id="autoShowBtn" class="btn btn-orange">Auto Show Ads</button>
+          <button id="stopAutoBtn" class="btn btn-green" style="display:none">Stop Auto Ads</button>
+
+          <div class="small">Zone ID: <strong id="zoneId">9832787</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Made for Twinkle game — Monetag integration sample</footer>
+  </div>
+
+  <!-- Monetag SDK: data-zone attribute set to your zone id -->
+  <script async src="//libtl.com/sdk.js" data-zone="9832787" data-sdk="show_9832787"></script>
+
+  <script>
+    (function(){
+      const ZONE = "9832787"; // apnar zone id
+      const POINT_PER_AD = 0.50;
+      const ADS_TO_BONUS = 10; // example: 10 ads = 100% bonus
+      let watched = 0;
+      let points = 0.00;
+      let autoInterval = null;
+
+      const watchedEl = document.getElementById('watched');
+      const pointsEl = document.getElementById('points');
+      const progressEl = document.getElementById('progressFill');
+      const progressPct = document.getElementById('progressPercent');
+      const watchBtn = document.getElementById('watchBtn');
+      const autoShowBtn = document.getElementById('autoShowBtn');
+      const stopAutoBtn = document.getElementById('stopAutoBtn');
+      document.getElementById('zoneId').innerText = ZONE;
+
+      function updateUI(){
+        watchedEl.innerText = watched;
+        pointsEl.innerText = points.toFixed(2);
+        const pct = Math.min(100, Math.round((watched / ADS_TO_BONUS) * 100));
+        progressEl.style.width = pct + '%';
+        progressPct.innerText = pct + '%';
+      }
+
+      // Core: show monetag interstitial.
+      // IMPORTANT: different SDKs expose different functions. The provided SDK script tag
+      // should register its own show function. Try a few likely names below.
+      function showMonetagAd(){
+        // 1) if SDK provides a global function (common names) - try them:
+        try {
+          if (typeof window.libtl_show === 'function'){
+            window.libtl_show();
+            return true;
+          }
+          if (typeof window.TL_show === 'function'){
+            window.TL_show(ZONE);
+            return true;
+          }
+          if (window.tl && typeof window.tl.show === 'function'){
+            window.tl.show(ZONE);
+            return true;
+          }
+          // 2) if SDK listens for a custom event (fallback)
+          window.dispatchEvent(new CustomEvent('monetag-show', { detail: { zone: ZONE } }));
+          // 3) last fallback: if the script injected an iframe/button itself, some SDKs auto-show on data attributes.
+          return true;
+        } catch(e){
+          console.warn('showMonetagAd error', e);
+          return false;
+        }
+      }
+
+      // Called when ad is "watched" — in real integration, you should listen to the SDK's callback/event
+      // that confirms the ad was fully watched. Here we simulate success immediately after calling showMonetagAd()
+      // but in production, move reward logic into the SDK's success callback.
+      function handleAdWatched(){
+        watched += 1;
+        points += POINT_PER_AD;
+        updateUI();
+      }
+
+      // Hook buttons
+      watchBtn.addEventListener('click', async function(){
+        watchBtn.disabled = true;
+        watchBtn.innerText = 'Loading ad...';
+        const ok = showMonetagAd();
+        // In many SDKs there's an onReward/onClose callback; we can't guarantee it here.
+        // So we simulate a 3s wait and then give reward. Replace this with SDK reward callback.
+        setTimeout(()=>{
+          handleAdWatched();
+          watchBtn.disabled = false;
+          watchBtn.innerText = `Watch Ad (+${POINT_PER_AD.toFixed(2)})`;
+        }, 3000);
+      });
+
+      autoShowBtn.addEventListener('click', function(){
+        if (autoInterval) return;
+        autoInterval = setInterval(()=>{
+          // show every 8 seconds (adjust as needed)
+          showMonetagAd();
+          // Ideally reward after SDK confirms ad completion. Here we simulate:
+          setTimeout(handleAdWatched, 3000);
+        }, 8000);
+        autoShowBtn.style.display = 'none';
+        stopAutoBtn.style.display = 'block';
+      });
+
+      stopAutoBtn.addEventListener('click', function(){
+        if (autoInterval) {
+          clearInterval(autoInterval);
+          autoInterval = null;
+        }
+        autoShowBtn.style.display = 'block';
+        stopAutoBtn.style.display = 'none';
+      });
+
+      // Update UI initial
+      updateUI();
+
+      // --- Optional: listen to SDK events (examples). If your Monetag SDK provides events, map them here.
+      // Example: window.addEventListener('libtl:reward', e => { /* reward user */ });
+      // Replace event names with actual SDK docs.
+      window.addEventListener('libtl:reward', function(e){
+        // if SDK gives reward confirmation, use it
+        handleAdWatched();
+      });
+
+      // Safety: when page unloads, stop auto
+      window.addEventListener('beforeunload', function(){ if (autoInterval) clearInterval(autoInterval); });
+
+    })();
+  </script>
+</body>
+</html>
